@@ -1,0 +1,31 @@
+name: Extract privacy website files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/extract-privacy-site.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract website files from uploaded ZIP
+        run: |
+          test -f SPENDLY-Privacy-Website.zip
+          unzip -o SPENDLY-Privacy-Website.zip 'spendly_site_work/index.html' 'spendly_site_work/terms.html' 'spendly_site_work/REVIEW-CHECKLIST.md' -d /tmp/spendly-site
+          cp /tmp/spendly-site/spendly_site_work/index.html ./index.html
+          cp /tmp/spendly-site/spendly_site_work/terms.html ./terms.html
+          cp /tmp/spendly-site/spendly_site_work/REVIEW-CHECKLIST.md ./REVIEW-CHECKLIST.md
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html terms.html REVIEW-CHECKLIST.md
+          git commit -m "Add SPENDLY privacy and terms pages" || echo "No changes to commit"
+          git push
